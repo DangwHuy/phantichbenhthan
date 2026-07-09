@@ -11,8 +11,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -29,6 +29,12 @@ venv.bak/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+
+# Flutter/Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
 
 # OS
 .DS_Store

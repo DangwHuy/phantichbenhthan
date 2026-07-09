@@ -1,0 +1,22 @@
+{
+    "module": "Hybrid Early Symptom Screening",
+    "model_type": "GradientBoostingClassifier",
+    "features": [
+        "edema",
+        "fatigue",
+        "itchy_skin",
+        "history_uti",
+        "known_hypertension",
+        "foamy_urine_proxy",
+        "nausea_vomiting",
+        "muscle_cramps",
+        "previous_aki"
+    ],
+    "target": "Diagnosis",
+    "dataset": "Hanh_vi/Chronic_Kidney_Dsease_data.csv",
+    "notes": [
+        "This model uses symptom-related features available in the dataset.",
+        "Some app symptoms are handled with weighted heuristics because they are not directly available in the dataset.",
+        "This module is for screening support only, not medical diagnosis."
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "behavior_data": {
+        "rows": 1659,
+        "cols": 54,
+        "missing": 0,
+        "duplicates": 0,
+        "label_distribution": {
+            "1": 1524,
+            "0": 135
+        }
+    },
+    "balanced_behavior_data": {
+        "rows": 2459,
+        "cols": 17,
+        "label_distribution": {}
+    },
+    "medical_data": {
+        "rows": 25800,
+        "cols": 67,
+        "missing": 0,
+        "label_distribution": {
+            "Moderate Risk": 9526,
+            "High Risk": 6128,
+            "Low Risk": 5916,
+            "Very High Risk": 3385,
+            "Minimal Risk": 845
+        }
+    },
+    "observations": [
+        "Data Imbalance: Dữ liệu gốc lệch nhãn mạnh, Accuracy không phản ánh đúng.",
+        "Synthetic Data: Dữ liệu cân bằng hữu ích nhưng cần thận trọng tránh đánh giá quá lạc quan.",
+        "Data Leakage Risk: Nếu Risk_Level tạo trực tiếp từ eGFR, mô hình sẽ học thuộc luật."
+    ]
+}

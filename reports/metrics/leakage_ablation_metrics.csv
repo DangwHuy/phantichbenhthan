@@ -1,0 +1,3 @@
+Model,Macro F1
+RandomForest (with eGFR),0.4830397889813634
+RandomForest (without eGFR),0.45062727680862674

@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pandas
+joblib
+scikit-learn==1.7.0
+shap
+matplotlib
+seaborn
+imbalanced-learn
+xgboost
+lightgbm
