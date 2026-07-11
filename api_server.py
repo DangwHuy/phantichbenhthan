@@ -10,6 +10,7 @@ import pandas as pd
 import shap
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 
@@ -941,6 +942,28 @@ def research_summary():
         "figures": figures,
         "symptom_module": symptom_module
     }
+
+
+# Serve the compiled Flutter Web app from the same local preview URL as the API.
+# API routes are registered above this mount, so /health, /predict/* and
+# /research/* continue to work normally.
+WEB_BUILD_DIR = BASE_DIR / "kidney_risk_web" / "build" / "web"
+if WEB_BUILD_DIR.exists():
+    app.mount(
+        "/",
+        StaticFiles(directory=str(WEB_BUILD_DIR), html=True),
+        name="flutter-web",
+    )
+else:
+    @app.get("/")
+    def root():
+        return {
+            "status": "ok",
+            "message": "Flutter Web has not been built yet.",
+            "build_command": "cd kidney_risk_web && flutter build web",
+            "api_docs": "/docs",
+            "health": "/health",
+        }
 
 if __name__ == "__main__":
     import uvicorn

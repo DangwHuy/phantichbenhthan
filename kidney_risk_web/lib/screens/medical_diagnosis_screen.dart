@@ -292,12 +292,15 @@ class _MedicalDiagnosisScreenState extends State<MedicalDiagnosisScreen> {
                             builder: (context) => XaiExplanationScreen(
                               riskLevel: riskText,
                               shapData: shapData,
+                              journeyStep: 3,
                             ),
                           ),
                         );
                       },
                       icon: const Icon(Icons.analytics),
-                      label: Text(isEn ? 'View XAI' : 'Xem XAI'),
+                      label: Text(
+                        isEn ? 'Optional explanation' : 'Giải thích tùy chọn',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -325,7 +328,7 @@ class _MedicalDiagnosisScreenState extends State<MedicalDiagnosisScreen> {
                       },
                       icon: const Icon(Icons.favorite),
                       label: Text(
-                        isEn ? 'Action Plan' : 'Kế hoạch',
+                        isEn ? 'Continue to Step 4' : 'Tiếp tục bước 4',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -353,67 +356,112 @@ class _MedicalDiagnosisScreenState extends State<MedicalDiagnosisScreen> {
       body: Stack(
         children: [
           const MeshGradientBg(),
-          Center(
+          Scrollbar(
+            interactive: true,
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 900),
-                margin: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 40 : 20,
-                  vertical: 40,
-                ),
-                padding: EdgeInsets.all(isDesktop ? 50 : 25),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(40),
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 40,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TopNavBar(
-                      title: isEn ? 'Medical Diagnosis' : 'Chẩn đoán y khoa',
-                      subtitle: isEn
-                          ? 'Step 3: use actual lab values for clinical risk classification'
-                          : 'Bước 3: dùng chỉ số xét nghiệm thực tế để phân loại rủi ro lâm sàng',
-                      flowLabel: isEn
-                          ? 'Clinical diagnosis'
-                          : 'Đánh giá lâm sàng',
-                      flowIcon: Icons.science_outlined,
-                      showBack: true,
-                      showHome: true,
-                    ),
-                    if (widget.workflowContext != null) ...[
-                      const SizedBox(height: 18),
+              child: Center(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 40 : 20,
+                    vertical: 24,
+                  ),
+                  padding: EdgeInsets.all(isDesktop ? 34 : 22),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: const Color(0xFFD7F3F8)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0E7490).withValues(alpha: 0.08),
+                        blurRadius: 28,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TopNavBar(
+                        title: isEn
+                            ? 'Clinical Assessment'
+                            : 'Đánh giá lâm sàng',
+                        subtitle: isEn
+                            ? 'Step 3: use actual lab values for clinical risk classification'
+                            : 'Bước 3: dùng chỉ số xét nghiệm thực tế để phân loại rủi ro lâm sàng',
+                        flowLabel: isEn
+                            ? 'Clinical diagnosis'
+                            : 'Đánh giá lâm sàng',
+                        flowIcon: Icons.science_outlined,
+                        showBack: true,
+                        showHome: true,
+                        currentStep: 3,
+                      ),
+                      if (widget.workflowContext != null) ...[
+                        const SizedBox(height: 18),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: isDesktop ? 45 : 10,
+                            right: isDesktop ? 45 : 10,
+                          ),
+                          child: _WorkflowContextPanel(
+                            contextData: widget.workflowContext!,
+                            isEnglish: isEn,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 40),
                       Padding(
                         padding: EdgeInsets.only(
                           left: isDesktop ? 45 : 10,
                           right: isDesktop ? 45 : 10,
                         ),
-                        child: _WorkflowContextPanel(
-                          contextData: widget.workflowContext!,
-                          isEnglish: isEn,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 40),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: isDesktop ? 45 : 10,
-                        right: isDesktop ? 45 : 10,
-                      ),
-                      child: isDesktop
-                          ? Row(
-                              children: [
-                                Expanded(
-                                  child: NumberInputCounter(
+                        child: isDesktop
+                            ? Row(
+                                children: [
+                                  Expanded(
+                                    child: NumberInputCounter(
+                                      label: isEn ? 'Age' : 'Tuổi',
+                                      value: _age,
+                                      unit: isEn ? ' years' : ' tuổi',
+                                      onChanged: (val) =>
+                                          setState(() => _age = val),
+                                      min: 15,
+                                      max: 90,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    child: NumberInputCounter(
+                                      label: isEn ? 'Height' : 'Chiều cao',
+                                      value: _height,
+                                      unit: ' cm',
+                                      onChanged: (val) =>
+                                          setState(() => _height = val),
+                                      min: 100,
+                                      max: 220,
+                                      step: 5,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    child: NumberInputCounter(
+                                      label: isEn ? 'Weight' : 'Cân nặng',
+                                      value: _weight,
+                                      unit: ' kg',
+                                      onChanged: (val) =>
+                                          setState(() => _weight = val),
+                                      min: 30,
+                                      max: 150,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                children: [
+                                  NumberInputCounter(
                                     label: isEn ? 'Age' : 'Tuổi',
                                     value: _age,
                                     unit: isEn ? ' years' : ' tuổi',
@@ -422,10 +470,7 @@ class _MedicalDiagnosisScreenState extends State<MedicalDiagnosisScreen> {
                                     min: 15,
                                     max: 90,
                                   ),
-                                ),
-                                const SizedBox(width: 20),
-                                Expanded(
-                                  child: NumberInputCounter(
+                                  NumberInputCounter(
                                     label: isEn ? 'Height' : 'Chiều cao',
                                     value: _height,
                                     unit: ' cm',
@@ -435,10 +480,7 @@ class _MedicalDiagnosisScreenState extends State<MedicalDiagnosisScreen> {
                                     max: 220,
                                     step: 5,
                                   ),
-                                ),
-                                const SizedBox(width: 20),
-                                Expanded(
-                                  child: NumberInputCounter(
+                                  NumberInputCounter(
                                     label: isEn ? 'Weight' : 'Cân nặng',
                                     value: _weight,
                                     unit: ' kg',
@@ -447,165 +489,137 @@ class _MedicalDiagnosisScreenState extends State<MedicalDiagnosisScreen> {
                                     min: 30,
                                     max: 150,
                                   ),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              children: [
-                                NumberInputCounter(
-                                  label: isEn ? 'Age' : 'Tuổi',
-                                  value: _age,
-                                  unit: isEn ? ' years' : ' tuổi',
-                                  onChanged: (val) =>
-                                      setState(() => _age = val),
-                                  min: 15,
-                                  max: 90,
-                                ),
-                                NumberInputCounter(
-                                  label: isEn ? 'Height' : 'Chiều cao',
-                                  value: _height,
-                                  unit: ' cm',
-                                  onChanged: (val) =>
-                                      setState(() => _height = val),
-                                  min: 100,
-                                  max: 220,
-                                  step: 5,
-                                ),
-                                NumberInputCounter(
-                                  label: isEn ? 'Weight' : 'Cân nặng',
-                                  value: _weight,
-                                  unit: ' kg',
-                                  onChanged: (val) =>
-                                      setState(() => _weight = val),
-                                  min: 30,
-                                  max: 150,
-                                ),
-                              ],
-                            ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: isDesktop ? 45 : 10,
-                        right: isDesktop ? 45 : 10,
-                        bottom: 20,
+                                ],
+                              ),
                       ),
-                      child: _buildChoiceGroup(
-                        isEn ? 'Biological sex' : 'Giới tính sinh học',
-                        _genderChoice,
-                        [
-                          {
-                            'icon': Icons.male_rounded,
-                            'label': isEn ? 'Male' : 'Nam',
-                          },
-                          {
-                            'icon': Icons.female_rounded,
-                            'label': isEn ? 'Female' : 'Nữ',
-                          },
-                        ],
-                        (val) => setState(() => _genderChoice = val),
-                        isDesktop,
-                      ),
-                    ),
-                    const Divider(height: 40),
-                    Padding(
-                      padding: EdgeInsets.only(left: isDesktop ? 45 : 10),
-                      child: Text(
-                        isEn
-                            ? 'Clinical Indicators'
-                            : 'Chỉ số Xét nghiệm Y khoa',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.black87,
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: isDesktop ? 45 : 10,
+                          right: isDesktop ? 45 : 10,
+                          bottom: 20,
+                        ),
+                        child: _buildChoiceGroup(
+                          isEn ? 'Biological sex' : 'Giới tính sinh học',
+                          _genderChoice,
+                          [
+                            {
+                              'icon': Icons.male_rounded,
+                              'label': isEn ? 'Male' : 'Nam',
+                            },
+                            {
+                              'icon': Icons.female_rounded,
+                              'label': isEn ? 'Female' : 'Nữ',
+                            },
+                          ],
+                          (val) => setState(() => _genderChoice = val),
+                          isDesktop,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: isDesktop ? 45 : 10,
-                        right: isDesktop ? 45 : 10,
+                      const Divider(height: 40),
+                      Padding(
+                        padding: EdgeInsets.only(left: isDesktop ? 45 : 10),
+                        child: Text(
+                          isEn
+                              ? 'Clinical Indicators'
+                              : 'Chỉ số Xét nghiệm Y khoa',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.black87,
+                          ),
+                        ),
                       ),
-                      child: Column(
-                        children: [
-                          _buildSlider(
-                            'eGFR',
-                            _egfr,
-                            10.0,
-                            150.0,
-                            'mL/min',
-                            (val) => setState(() => _egfr = val),
-                          ),
-                          _buildSlider(
-                            isEn
-                                ? 'Serum Creatinine'
-                                : 'Creatinine huyết thanh',
-                            _creatinine,
-                            0.5,
-                            10.0,
-                            'mg/dL',
-                            (val) => setState(() => _creatinine = val),
-                            divisions: 95,
-                          ),
-                          _buildSlider(
-                            isEn
-                                ? 'Systolic Blood Pressure'
-                                : 'Huyết áp tâm thu',
-                            _systolicBp.toDouble(),
-                            90,
-                            200,
-                            'mmHg',
-                            (val) => setState(() => _systolicBp = val.toInt()),
-                          ),
-                        ],
+                      const SizedBox(height: 20),
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: isDesktop ? 45 : 10,
+                          right: isDesktop ? 45 : 10,
+                        ),
+                        child: Column(
+                          children: [
+                            _buildSlider(
+                              'eGFR',
+                              _egfr,
+                              10.0,
+                              150.0,
+                              'mL/min',
+                              (val) => setState(() => _egfr = val),
+                            ),
+                            _buildSlider(
+                              isEn
+                                  ? 'Serum Creatinine'
+                                  : 'Creatinine huyết thanh',
+                              _creatinine,
+                              0.5,
+                              10.0,
+                              'mg/dL',
+                              (val) => setState(() => _creatinine = val),
+                              divisions: 95,
+                            ),
+                            _buildSlider(
+                              isEn
+                                  ? 'Systolic Blood Pressure'
+                                  : 'Huyết áp tâm thu',
+                              _systolicBp.toDouble(),
+                              90,
+                              200,
+                              'mmHg',
+                              (val) =>
+                                  setState(() => _systolicBp = val.toInt()),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 30),
-                    Align(
-                      alignment: isDesktop
-                          ? Alignment.centerRight
-                          : Alignment.center,
-                      child: SizedBox(
-                        width: isDesktop ? null : double.infinity,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade700,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 40,
-                              vertical: 25,
+                      const SizedBox(height: 30),
+                      Align(
+                        alignment: isDesktop
+                            ? Alignment.centerRight
+                            : Alignment.center,
+                        child: SizedBox(
+                          width: isDesktop ? null : double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0891B2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 40,
+                                vertical: 18,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              elevation: 0,
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            elevation: 10,
-                          ),
-                          onPressed: _isLoading ? null : _submitData,
-                          icon: _isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
+                            onPressed: _isLoading ? null : _submitData,
+                            icon: _isLoading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.science,
                                     color: Colors.white,
-                                    strokeWidth: 2,
                                   ),
-                                )
-                              : const Icon(Icons.science, color: Colors.white),
-                          label: Text(
-                            _isLoading
-                                ? (isEn ? 'Processing...' : 'Đang xử lý...')
-                                : (isEn
-                                      ? 'Analyze Risk Level'
-                                      : 'Chẩn đoán Cấp độ Y khoa'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                            label: Text(
+                              _isLoading
+                                  ? (isEn ? 'Processing...' : 'Đang xử lý...')
+                                  : (isEn
+                                        ? 'Analyze Risk Level'
+                                        : 'Chẩn đoán Cấp độ Y khoa'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

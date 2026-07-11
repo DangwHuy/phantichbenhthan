@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local Firebase client configuration. Keep the real values out of Git.
+/.firebase.env.json
+
 # Symbolication related
 app.*.symbols
 
@@ -43,3 +46,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Ignore Firebase Config
+lib/firebase_options.dart

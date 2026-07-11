@@ -147,29 +147,33 @@ class _DataScienceDashboardScreenState
             const SizedBox(height: 40),
             _buildScientificStory(),
             const SizedBox(height: 40),
+            _buildVisualOverview(summary, isDesktop),
+            const SizedBox(height: 40),
+            _buildDataPreparationJourney(isDesktop),
+            const SizedBox(height: 40),
+            _buildModelingStrategy(),
+            const SizedBox(height: 40),
             if (beforeAfter.isNotEmpty) ...[
               _buildBeforeAfterSection(beforeAfter, isDesktop),
               const SizedBox(height: 40),
             ],
-            _buildProcessingOutcomeFlow(isDesktop),
+            _buildDetailedEvaluationHeader(),
+            const SizedBox(height: 24),
+            if (symptomModule != null) ...[
+              _buildSymptomModule(symptomModule, isDesktop),
+              const SizedBox(height: 24),
+            ],
+            _buildBehaviorMetrics(behaviorMetrics, isDesktop),
+            const SizedBox(height: 24),
+            _buildMedicalMetrics(medicalMetrics, isDesktop),
+            const SizedBox(height: 24),
+            _buildPerClassMetrics(perClassMetrics, isDesktop),
+            const SizedBox(height: 24),
+            _buildLeakageAblation(leakageAblation),
             const SizedBox(height: 40),
             _buildTimeline(isDesktop),
             const SizedBox(height: 40),
-            _buildDatasetOverview(summary, isDesktop),
-            const SizedBox(height: 40),
-            if (symptomModule != null) ...[
-              _buildSymptomModule(symptomModule, isDesktop),
-              const SizedBox(height: 40),
-            ],
-            _buildBehaviorMetrics(behaviorMetrics, isDesktop),
-            const SizedBox(height: 40),
-            _buildMedicalMetrics(medicalMetrics, isDesktop),
-            const SizedBox(height: 40),
-            _buildPerClassMetrics(perClassMetrics, isDesktop),
-            const SizedBox(height: 40),
-            _buildLeakageAblation(leakageAblation),
-            const SizedBox(height: 40),
-            _buildThesisTakeaways(),
+            _buildLimitationsRoadmap(),
             const SizedBox(height: 60),
           ],
         ),
@@ -210,7 +214,7 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('1. Executive Summary', Icons.insights),
+        _buildSectionTitle('1. Tổng quan nghiên cứu', Icons.insights),
         LayoutBuilder(
           builder: (context, constraints) {
             final isDesktop = constraints.maxWidth > 800;
@@ -311,16 +315,18 @@ class _DataScienceDashboardScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
-            children: [
+          Row(
+            children: const [
               Icon(Icons.auto_stories, color: Color(0xFF38BDF8), size: 32),
               SizedBox(width: 16),
-              Text(
-                'Câu chuyện khoa học dữ liệu chính',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  'Câu chuyện khoa học dữ liệu chính',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -359,11 +365,1201 @@ class _DataScienceDashboardScreenState
     );
   }
 
+  Widget _buildVisualOverview(Map<String, dynamic> summary, bool isDesktop) {
+    final behavior = summary['behavior_data'] as Map<String, dynamic>? ?? {};
+    final medical = summary['medical_data'] as Map<String, dynamic>? ?? {};
+    final behaviorDistribution =
+        behavior['label_distribution'] as Map<String, dynamic>? ?? {};
+    final medicalDistribution =
+        medical['label_distribution'] as Map<String, dynamic>? ?? {};
+    final positive = (behaviorDistribution['1'] as num?)?.toDouble() ?? 1524;
+    final negative = (behaviorDistribution['0'] as num?)?.toDouble() ?? 135;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          '2. Bức tranh dữ liệu qua biểu đồ',
+          Icons.donut_large_rounded,
+        ),
+        Text(
+          'Hai góc nhìn quan trọng nhất trước khi chọn mô hình: độ lệch nhãn của dữ liệu hành vi và phân bố năm tầng rủi ro y khoa.',
+          style: TextStyle(
+            color: Colors.blueGrey.shade700,
+            fontSize: 16,
+            height: 1.55,
+          ),
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 820;
+            final cards = [
+              _buildChartPanel(
+                title: 'Mất cân bằng nhãn hành vi',
+                subtitle: '1.659 bản ghi dữ liệu gốc',
+                child: _buildBehaviorDonut(positive, negative),
+              ),
+              _buildChartPanel(
+                title: 'Phân bố tầng rủi ro y khoa',
+                subtitle: '25.800 hồ sơ • 5 mức nguy cơ',
+                child: _buildRiskDistributionChart(medicalDistribution),
+              ),
+            ];
+            return wide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: cards[0]),
+                      const SizedBox(width: 20),
+                      Expanded(child: cards[1]),
+                    ],
+                  )
+                : Column(
+                    children: [cards[0], const SizedBox(height: 16), cards[1]],
+                  );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChartPanel({
+    required String title,
+    required String subtitle,
+    required Widget child,
+  }) {
+    return Semantics(
+      container: true,
+      label: '$title. $subtitle',
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFCCFBF1)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F766E).withValues(alpha: .07),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: Color(0xFF0F172A),
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(subtitle, style: const TextStyle(color: Color(0xFF64748B))),
+            const SizedBox(height: 24),
+            SizedBox(height: 230, child: child),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBehaviorDonut(double positive, double negative) {
+    final total = positive + negative;
+    final positiveRate = total == 0 ? 0.0 : positive / total;
+    return Row(
+      children: [
+        SizedBox.square(
+          dimension: 150,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                size: const Size.square(150),
+                painter: _DonutChartPainter(
+                  values: [positive, negative],
+                  colors: const [Color(0xFFF59E0B), Color(0xFF0D9488)],
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${(positiveRate * 100).toStringAsFixed(1)}%',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF0F172A),
+                    ),
+                  ),
+                  const Text('nhãn bệnh', style: TextStyle(fontSize: 12)),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 24),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildLegendRow(
+                'Có bệnh',
+                positive.toInt(),
+                const Color(0xFFF59E0B),
+              ),
+              const SizedBox(height: 14),
+              _buildLegendRow(
+                'Không bệnh',
+                negative.toInt(),
+                const Color(0xFF0D9488),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Accuracy đơn thuần có thể gây hiểu lầm; cần ưu tiên F1, Recall và ROC–AUC.',
+                style: TextStyle(color: Color(0xFF475569), height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLegendRow(String label, int value, Color color) {
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        Text('$value', style: const TextStyle(fontWeight: FontWeight.w800)),
+      ],
+    );
+  }
+
+  Widget _buildRiskDistributionChart(Map<String, dynamic> distribution) {
+    final fallback = <String, dynamic>{
+      'Moderate Risk': 9526,
+      'High Risk': 6128,
+      'Low Risk': 5916,
+      'Very High Risk': 3385,
+      'Minimal Risk': 845,
+    };
+    final data = distribution.isEmpty ? fallback : distribution;
+    final maxValue = data.values
+        .map((value) => (value as num).toDouble())
+        .fold<double>(1, math.max);
+    const colors = [
+      Color(0xFF0F766E),
+      Color(0xFF0891B2),
+      Color(0xFF22C55E),
+      Color(0xFFF97316),
+      Color(0xFF7C3AED),
+    ];
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: data.entries.toList().asMap().entries.map((indexed) {
+        final entry = indexed.value;
+        final value = (entry.value as num).toDouble();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 104,
+                child: Text(
+                  entry.key.replaceAll(' Risk', ''),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: value / maxValue,
+                    minHeight: 12,
+                    color: colors[indexed.key % colors.length],
+                    backgroundColor: const Color(0xFFF1F5F9),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 44,
+                child: Text(
+                  value.toInt().toString(),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildDataPreparationJourney(bool isDesktop) {
+    final steps = [
+      (
+        number: '01',
+        title: 'Nạp & ghi nhận nguồn',
+        description:
+            'Đưa hai nguồn CSV độc lập vào môi trường phân tích và lập hồ sơ ban đầu.',
+        actions: const [
+          'Đọc CSV bằng Pandas',
+          'Ghi nhận shape và tên cột',
+          'Phân biệt dữ liệu gốc / dẫn xuất',
+        ],
+        result: '2 DataFrame gốc • 27.459 hồ sơ',
+        file: 'code/01_data_exploration.py',
+        icon: Icons.cloud_download_outlined,
+        color: const Color(0xFF0284C7),
+      ),
+      (
+        number: '02',
+        title: 'Audit chất lượng',
+        description:
+            'Kiểm tra dữ liệu trước khi lựa chọn đặc trưng hoặc huấn luyện mô hình.',
+        actions: const [
+          'Đếm missing và duplicate',
+          'Thống kê tuổi và kiểu dữ liệu',
+          'Đếm phân bố nhãn Diagnosis',
+        ],
+        result: '0 missing • 0 duplicate • phát hiện lệch nhãn',
+        file: 'code/01_data_exploration.py',
+        icon: Icons.fact_check_outlined,
+        color: const Color(0xFF0D9488),
+      ),
+      (
+        number: '03',
+        title: 'Tạo đặc trưng & nhãn',
+        description:
+            'Chuyển dữ liệu thô thành các ma trận đầu vào phù hợp cho từng mô-đun.',
+        actions: const [
+          'Chọn 14 biến hành vi + 3 target',
+          'Trích xuất 9 biến triệu chứng',
+          'Tạo proxy huyết áp / nước tiểu bọt',
+          'Mã hóa nhãn Risk Level',
+        ],
+        result: 'Behavior X/y • Symptom X/y • Medical X/y',
+        file: 'code/03, 04 và 10',
+        icon: Icons.auto_fix_high_outlined,
+        color: const Color(0xFF7C3AED),
+      ),
+      (
+        number: '04',
+        title: 'Thí nghiệm cân bằng',
+        description:
+            'Đánh giá ảnh hưởng của lệch nhãn và thử giải pháp cân bằng ở mức prototype.',
+        actions: const [
+          'Xác nhận tỷ lệ 1.524 / 135',
+          'Tạo 800 hồ sơ khỏe mô phỏng',
+          'Ghép 17 cột chung',
+          'Thử class_weight="balanced"',
+        ],
+        result: 'Behavior Balanced • 2.459 dòng (thí nghiệm)',
+        file: 'code/06_fix_data_imbalance.py',
+        icon: Icons.balance_outlined,
+        color: const Color(0xFFD97706),
+      ),
+      (
+        number: '05',
+        title: 'Chia tập & preprocessing',
+        description:
+            'Khóa quy trình học và đánh giá để giảm việc test data ảnh hưởng tới mô hình.',
+        actions: const [
+          'Train/Test = 80/20',
+          'random_state = 42',
+          'Stratify trong pipeline đánh giá',
+          'Fit StandardScaler chỉ trên train',
+        ],
+        result: 'Train set • Test set • Scaler đã fit',
+        file: 'code/09_data_science_evaluation.py',
+        icon: Icons.splitscreen_outlined,
+        color: const Color(0xFFDC2626),
+      ),
+      (
+        number: '06',
+        title: 'Đánh giá & kiểm soát leakage',
+        description:
+            'Đánh giá nhiều chiều và kiểm tra mức phụ thuộc của mô hình vào eGFR.',
+        actions: const [
+          'Accuracy, Precision, Recall, F1',
+          'ROC–AUC và metric từng lớp',
+          'Confusion matrix / feature importance',
+          'Ablation có và không có eGFR',
+        ],
+        result: 'CSV metrics • PNG biểu đồ • báo cáo Markdown',
+        file: 'code/09_data_science_evaluation.py',
+        icon: Icons.analytics_outlined,
+        color: const Color(0xFF2563EB),
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          '3. Thu thập và tiền xử lý dữ liệu',
+          Icons.hub_outlined,
+        ),
+        const Text(
+          'Dự án sử dụng 2 tập dữ liệu gốc độc lập. Từ đó tạo thêm các tập dẫn xuất phục vụ cân bằng dữ liệu và sàng lọc triệu chứng.',
+          style: TextStyle(
+            fontSize: 16,
+            color: Color(0xFF475569),
+            height: 1.55,
+          ),
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 760;
+            final sourceCards = [
+              _buildSourceDatasetCard(
+                number: 'NGUỒN 01',
+                title: 'Dữ liệu hành vi & triệu chứng',
+                fileName: 'Chronic_Kidney_Dsease_data.csv',
+                stats: '1.659 dòng  •  54 cột',
+                description:
+                    'Nhân khẩu học, lối sống, tiền sử, triệu chứng và một số chỉ số y khoa.',
+                color: const Color(0xFF0284C7),
+                icon: Icons.directions_run_outlined,
+              ),
+              _buildSourceDatasetCard(
+                number: 'NGUỒN 02',
+                title: 'Dữ liệu chỉ số y khoa',
+                fileName: 'CKD_Dataset_Enhanced.csv',
+                stats: '25.800 dòng  •  67 cột',
+                description:
+                    'eGFR, Creatinine, huyết áp và các thông tin dùng để phân tầng 5 mức rủi ro.',
+                color: const Color(0xFF0D9488),
+                icon: Icons.monitor_heart_outlined,
+              ),
+            ];
+            return wide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: sourceCards[0]),
+                      const SizedBox(width: 16),
+                      Expanded(child: sourceCards[1]),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      sourceCards[0],
+                      const SizedBox(height: 16),
+                      sourceCards[1],
+                    ],
+                  );
+          },
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0FDFA),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFF99F6E4)),
+          ),
+          child: const Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(Icons.call_split_rounded, color: Color(0xFF0F766E)),
+              Text(
+                'Tập dẫn xuất:',
+                style: TextStyle(
+                  color: Color(0xFF115E59),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              _DatasetPill(label: 'Behavior Balanced • 2.459 dòng'),
+              _DatasetPill(label: 'Symptom Screening • 9 đặc trưng'),
+              Text(
+                'Không phải nguồn thu thập mới',
+                style: TextStyle(
+                  color: Color(0xFF0F766E),
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        _buildDataQualityAudit(),
+        const SizedBox(height: 28),
+        const Text(
+          'Các thao tác đã thực hiện',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF0F172A),
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Mỗi thẻ thể hiện mục tiêu, thao tác thực tế, đầu ra và file mã nguồn có thể kiểm chứng.',
+          style: TextStyle(color: Color(0xFF64748B), height: 1.5),
+        ),
+        const SizedBox(height: 16),
+        _buildDataStepMap(),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = constraints.maxWidth >= 1000
+                ? (constraints.maxWidth - 32) / 3
+                : constraints.maxWidth >= 620
+                ? (constraints.maxWidth - 16) / 2
+                : constraints.maxWidth;
+            return Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: steps.map((step) {
+                return Container(
+                  width: cardWidth,
+                  constraints: const BoxConstraints(minHeight: 360),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: step.color.withValues(alpha: .1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(step.icon, color: step.color),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'BƯỚC ${step.number}',
+                            style: TextStyle(
+                              color: step.color,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: .9,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        step.title,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        step.description,
+                        style: const TextStyle(
+                          color: Color(0xFF475569),
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'ĐÃ THỰC HIỆN',
+                        style: TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: .8,
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      ...step.actions.map(
+                        (action) => Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.check_circle_outline,
+                                size: 16,
+                                color: step.color,
+                              ),
+                              const SizedBox(width: 7),
+                              Expanded(
+                                child: Text(
+                                  action,
+                                  style: const TextStyle(
+                                    color: Color(0xFF475569),
+                                    fontSize: 13,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(11),
+                        decoration: BoxDecoration(
+                          color: step.color.withValues(alpha: .08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'ĐẦU RA',
+                              style: TextStyle(
+                                color: step.color,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: .7,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              step.result,
+                              style: const TextStyle(
+                                color: Color(0xFF334155),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.code_rounded,
+                            size: 16,
+                            color: Color(0xFF64748B),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              step.file,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF64748B),
+                                fontFamily: 'monospace',
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDataStepMap() {
+    final labels = [
+      'Nguồn',
+      'Audit',
+      'Đặc trưng',
+      'Cân bằng',
+      'Chia tập',
+      'Đánh giá',
+    ];
+    const colors = [
+      Color(0xFF0284C7),
+      Color(0xFF0D9488),
+      Color(0xFF7C3AED),
+      Color(0xFFD97706),
+      Color(0xFFDC2626),
+      Color(0xFF2563EB),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 760) {
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(
+              labels.length,
+              (index) => Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: colors[index].withValues(alpha: .08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: colors[index].withValues(alpha: .25),
+                  ),
+                ),
+                child: Text(
+                  '${index + 1}. ${labels[index]}',
+                  style: TextStyle(
+                    color: colors[index],
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Row(
+            children: List.generate(labels.length * 2 - 1, (index) {
+              if (index.isOdd) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 5),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: Color(0xFF94A3B8),
+                  ),
+                );
+              }
+              final stepIndex = index ~/ 2;
+              return Expanded(
+                child: Column(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors[stepIndex],
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '${stepIndex + 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      labels[stepIndex],
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFF334155),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDataQualityAudit() {
+    final checks = [
+      ('Số bản ghi', '1.659', '25.800', true),
+      ('Số đặc trưng', '54', '67', true),
+      ('Giá trị thiếu', '0', '0', true),
+      ('Dòng trùng', '0', '0', true),
+      ('Cân bằng nhãn', 'Lệch mạnh', '5 lớp lệch', false),
+      ('Đơn vị & outlier', 'Cần bổ sung', 'Cần bổ sung', false),
+    ];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.rule_folder_outlined, color: Color(0xFF0891B2)),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Kiểm tra chất lượng dữ liệu',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Dấu kiểm thể hiện nội dung đã được xác nhận trong script; cảnh báo là hạng mục còn phải hoàn thiện.',
+            style: TextStyle(color: Color(0xFF64748B), height: 1.45),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'TIÊU CHÍ',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'HÀNH VI',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Y KHOA',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...checks.map((check) {
+            final color = check.$4
+                ? const Color(0xFF059669)
+                : const Color(0xFFD97706);
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Row(
+                      children: [
+                        Icon(
+                          check.$4
+                              ? Icons.check_circle_outline
+                              : Icons.error_outline,
+                          size: 18,
+                          color: color,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            check.$1,
+                            style: const TextStyle(
+                              color: Color(0xFF334155),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      check.$2,
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      check.$3,
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModelingStrategy() {
+    final modules = [
+      (
+        '01',
+        'Sàng lọc triệu chứng',
+        '9 triệu chứng',
+        'Khả năng cần kiểm tra',
+        'Sàng lọc sớm',
+        Icons.psychology_outlined,
+        const Color(0xFF7C3AED),
+      ),
+      (
+        '02',
+        'Phân tích hành vi',
+        '14 biến hành vi',
+        'GFR, Creatinine, BP thử nghiệm',
+        'Nghiên cứu tín hiệu',
+        Icons.directions_run_outlined,
+        const Color(0xFF0284C7),
+      ),
+      (
+        '03',
+        'Phân nhóm chức năng thận',
+        'eGFR, Creatinine, BP…',
+        'Nhóm eGFR',
+        'Hỗ trợ phân tầng',
+        Icons.monitor_heart_outlined,
+        const Color(0xFF0D9488),
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('4. Chiến lược mô hình', Icons.schema_outlined),
+        const Text(
+          'Ba mô-đun có đầu vào, đầu ra và vai trò khác nhau; không sử dụng kết quả sàng lọc như một chẩn đoán y khoa.',
+          style: TextStyle(
+            fontSize: 16,
+            color: Color(0xFF475569),
+            height: 1.55,
+          ),
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth >= 900
+                ? (constraints.maxWidth - 32) / 3
+                : constraints.maxWidth >= 600
+                ? (constraints.maxWidth - 16) / 2
+                : constraints.maxWidth;
+            return Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: modules.map((module) {
+                return Container(
+                  width: width,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: module.$7.withValues(alpha: .25)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: module.$7.withValues(alpha: .1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(module.$6, color: module.$7),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'MÔ-ĐUN ${module.$1}',
+                            style: TextStyle(
+                              color: module.$7,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: .7,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        module.$2,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _buildModelFlowRow('Đầu vào', module.$3, module.$7),
+                      const SizedBox(height: 8),
+                      _buildModelFlowRow('Đầu ra', module.$4, module.$7),
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: module.$7.withValues(alpha: .08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'Vai trò: ${module.$5}',
+                          style: TextStyle(
+                            color: module.$7,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFBEB),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFFDE68A)),
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, color: Color(0xFFB45309)),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Tên mô-đun y khoa được trình bày là “phân nhóm chức năng thận” vì nhãn hiện được tạo từ eGFR; chưa xem đây là mô hình chẩn đoán CKD độc lập.',
+                  style: TextStyle(
+                    color: Color(0xFF92400E),
+                    fontWeight: FontWeight.w600,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModelFlowRow(String label, String value, Color color) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 58,
+          child: Text(
+            label,
+            style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+          ),
+        ),
+        Icon(Icons.arrow_forward_rounded, size: 17, color: color),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: Color(0xFF334155),
+              fontWeight: FontWeight.w700,
+              height: 1.35,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailedEvaluationHeader() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          '6. Kết quả đánh giá chi tiết',
+          Icons.analytics_outlined,
+        ),
+        const Text(
+          'Đánh giá theo từng mô-đun bằng nhiều metric và từng lớp, thay vì chỉ dựa vào Accuracy tổng thể.',
+          style: TextStyle(
+            fontSize: 16,
+            color: Color(0xFF475569),
+            height: 1.55,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSourceDatasetCard({
+    required String number,
+    required String title,
+    required String fileName,
+    required String stats,
+    required String description,
+    required Color color,
+    required IconData icon,
+  }) {
+    return Semantics(
+      container: true,
+      label: '$number. $title. $stats. $description',
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: color.withValues(alpha: .25)),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: .06),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .1),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    number,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: .8,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              fileName,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontFamily: 'monospace',
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              stats,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF334155),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              description,
+              style: const TextStyle(color: Color(0xFF64748B), height: 1.45),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildBeforeAfterSection(List<dynamic> items, bool isDesktop) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('2. Before vs After Processing', Icons.compare),
+        _buildSectionTitle(
+          '5. Phát hiện và quyết định khoa học',
+          Icons.compare,
+        ),
         Column(
           children: items
               .map((item) => _buildBeforeAfterBlock(item, isDesktop))
@@ -420,6 +1616,8 @@ class _DataScienceDashboardScreenState
               color: Color(0xFF0F172A),
             ),
           ),
+          const SizedBox(height: 16),
+          _buildBeforeAfterVisual(title),
           const SizedBox(height: 20),
           isDesktop
               ? Row(
@@ -441,6 +1639,384 @@ class _DataScienceDashboardScreenState
                     insightCard,
                   ],
                 ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBeforeAfterVisual(String title) {
+    if (title == 'Behavior Dataset Imbalance') {
+      return _buildVisualEvidencePanel(
+        label: 'NHÌN NHANH PHÂN BỐ DỮ LIỆU',
+        child: Column(
+          children: [
+            _buildDistributionRow(
+              label: 'Dữ liệu gốc',
+              segments: const [1524, 135],
+              colors: const [Color(0xFFF59E0B), Color(0xFF0D9488)],
+              legends: const ['Có bệnh 1.524', 'Không bệnh 135'],
+            ),
+            const SizedBox(height: 18),
+            _buildDistributionRow(
+              label: 'Sau bổ sung',
+              segments: const [1659, 800],
+              colors: const [Color(0xFF0284C7), Color(0xFF8B5CF6)],
+              legends: const ['Dữ liệu gốc 1.659', 'Synthetic 800'],
+            ),
+            const SizedBox(height: 14),
+            const Row(
+              children: [
+                Icon(Icons.info_outline, size: 18, color: Color(0xFF64748B)),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Tăng từ 1.659 lên 2.459 hồ sơ; phần màu tím là dữ liệu mô phỏng, không phải bệnh nhân thực.',
+                    style: TextStyle(color: Color(0xFF64748B), height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (title == 'Behavior Model Evaluation') {
+      return _buildVisualEvidencePanel(
+        label: 'ACCURACY CAO NHƯNG KHÔNG PHÂN BIỆT ĐƯỢC HAI NHÓM',
+        child: Column(
+          children: [
+            _buildVisualMetricRow(
+              label: 'Accuracy',
+              value: .91,
+              color: const Color(0xFFF59E0B),
+              note: 'Dễ tạo cảm giác mô hình tốt',
+            ),
+            const SizedBox(height: 14),
+            _buildVisualMetricRow(
+              label: 'ROC–AUC',
+              value: .50,
+              color: const Color(0xFFDC2626),
+              note: '≈ đoán ngẫu nhiên',
+              marker: .5,
+            ),
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF7ED),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Text(
+                'Kết luận trực quan: mô hình chủ yếu học lớp chiếm đa số; hành vi chỉ nên dùng để sàng lọc và khuyến nghị kiểm tra.',
+                style: TextStyle(
+                  color: Color(0xFF9A3412),
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (title == 'Medical Model Evaluation') {
+      return _buildVisualEvidencePanel(
+        label: 'F1 THEO NHÓM RỦI RO — KHÔNG CHỈ NHÌN ACCURACY',
+        child: Column(
+          children: [
+            _buildVisualMetricRow(
+              label: 'Very High',
+              value: .8862,
+              color: const Color(0xFF059669),
+              note: 'Nhận diện tốt',
+            ),
+            const SizedBox(height: 14),
+            _buildVisualMetricRow(
+              label: 'Minimal',
+              value: 0,
+              color: const Color(0xFFDC2626),
+              note: 'Chưa nhận diện được',
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Khoảng cách 0,8862 cho thấy hiệu năng không đồng đều giữa các lớp — điểm mà Accuracy tổng thể có thể che khuất.',
+              style: TextStyle(color: Color(0xFF64748B), height: 1.4),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (title == 'Leakage Ablation eGFR') {
+      return _buildVisualEvidencePanel(
+        label: 'SO SÁNH ABLATION — CÓ VÀ KHÔNG CÓ eGFR',
+        child: Column(
+          children: [
+            _buildVisualMetricRow(
+              label: 'Có eGFR',
+              value: .4830,
+              color: const Color(0xFF0284C7),
+              note: 'Macro F1 = 0,4830',
+            ),
+            const SizedBox(height: 14),
+            _buildVisualMetricRow(
+              label: 'Bỏ eGFR',
+              value: .4506,
+              color: const Color(0xFF7C3AED),
+              note: 'Macro F1 = 0,4506',
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Chênh lệch −0,0324. eGFR có đóng góp, đồng thời phải được công bố rõ vì nhãn Risk Level cũng phụ thuộc eGFR.',
+              style: TextStyle(color: Color(0xFF64748B), height: 1.4),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return _buildVisualEvidencePanel(
+      label: 'TỪ PHÂN TÍCH DỮ LIỆU ĐẾN ỨNG DỤNG HOÀN CHỈNH',
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 620;
+          final nodes = [
+            ('Mô hình ML', Icons.model_training_outlined),
+            ('FastAPI', Icons.api_outlined),
+            ('Flutter App', Icons.devices_outlined),
+            ('Action Plan', Icons.task_alt_outlined),
+          ];
+          if (compact) {
+            return Column(
+              children: List.generate(nodes.length, (index) {
+                return Column(
+                  children: [
+                    _buildFlowNode(nodes[index].$1, nodes[index].$2),
+                    if (index < nodes.length - 1)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Icon(
+                          Icons.arrow_downward_rounded,
+                          color: Color(0xFF94A3B8),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            );
+          }
+          return Row(
+            children: List.generate(nodes.length * 2 - 1, (index) {
+              if (index.isOdd) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Color(0xFF94A3B8),
+                  ),
+                );
+              }
+              final node = nodes[index ~/ 2];
+              return Expanded(child: _buildFlowNode(node.$1, node.$2));
+            }),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildVisualEvidencePanel({
+    required String label,
+    required Widget child,
+  }) {
+    return Semantics(
+      container: true,
+      label: label,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFF475569),
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                letterSpacing: .8,
+              ),
+            ),
+            const SizedBox(height: 16),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDistributionRow({
+    required String label,
+    required List<int> segments,
+    required List<Color> colors,
+    required List<String> legends,
+  }) {
+    final total = segments.fold<int>(0, (sum, value) => sum + value);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$label • $total hồ sơ',
+          style: const TextStyle(
+            color: Color(0xFF334155),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(7),
+          child: SizedBox(
+            height: 18,
+            child: Row(
+              children: List.generate(
+                segments.length,
+                (index) => Expanded(
+                  flex: segments[index],
+                  child: ColoredBox(color: colors[index]),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 16,
+          runSpacing: 6,
+          children: List.generate(
+            legends.length,
+            (index) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: colors[index],
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${legends[index]} (${(segments[index] / total * 100).toStringAsFixed(1)}%)',
+                  style: const TextStyle(
+                    color: Color(0xFF475569),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVisualMetricRow({
+    required String label,
+    required double value,
+    required Color color,
+    required String note,
+    double? marker,
+  }) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF334155),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(7),
+                    child: LinearProgressIndicator(
+                      value: value,
+                      minHeight: 14,
+                      color: color,
+                      backgroundColor: const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  if (marker != null)
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment(marker * 2 - 1, 0),
+                        child: Container(
+                          width: 2,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Text(
+                note,
+                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 52,
+          child: Text(
+            value.toStringAsFixed(4),
+            textAlign: TextAlign.right,
+            style: TextStyle(color: color, fontWeight: FontWeight.w900),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFlowNode(String label, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFBAE6FD)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: const Color(0xFF0284C7)),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF0F172A),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -514,6 +2090,8 @@ class _DataScienceDashboardScreenState
     );
   }
 
+  // Kept as a reusable legacy visualization for future report variants.
+  // ignore: unused_element
   Widget _buildProcessingOutcomeFlow(bool isDesktop) {
     final nodes = [
       'Raw Data',
@@ -529,7 +2107,7 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('3. Processing Outcome Flow', Icons.account_tree),
+        _buildSectionTitle('5. Luồng kết quả sau xử lý', Icons.account_tree),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(24),
@@ -679,7 +2257,7 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('4. Project Journey Timeline', Icons.linear_scale),
+        _buildSectionTitle('7. Hành trình thực hiện dự án', Icons.linear_scale),
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -727,8 +2305,10 @@ class _DataScienceDashboardScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 4,
                             children: [
                               Text(
                                 step['title']!,
@@ -738,7 +2318,6 @@ class _DataScienceDashboardScreenState
                                   color: Color(0xFF0F172A),
                                 ),
                               ),
-                              const SizedBox(width: 12),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -820,11 +2399,13 @@ class _DataScienceDashboardScreenState
     );
   }
 
+  // Kept as a reusable legacy visualization for future report variants.
+  // ignore: unused_element
   Widget _buildDatasetOverview(Map<String, dynamic> summary, bool isDesktop) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('5. Dataset Overview', Icons.dataset),
+        _buildSectionTitle('7. Tổng quan các tập dữ liệu', Icons.dataset),
         isDesktop
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1080,7 +2661,7 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('6. Symptom Screening Module', Icons.psychology),
+        _buildSectionTitle('6.1 Sàng lọc triệu chứng', Icons.psychology),
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -1103,7 +2684,9 @@ class _DataScienceDashboardScreenState
                 "các triệu chứng không có dữ liệu trực tiếp được xử lý bằng luật trọng số minh bạch.",
               ),
               const SizedBox(height: 24),
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -1122,7 +2705,6 @@ class _DataScienceDashboardScreenState
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -1241,7 +2823,7 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('7. Behavior Model Metrics', Icons.bar_chart),
+        _buildSectionTitle('6.2 Mô hình hành vi', Icons.bar_chart),
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -1302,7 +2884,10 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('8. Medical Model Metrics', Icons.medical_services),
+        _buildSectionTitle(
+          '6.3 Phân nhóm chức năng thận',
+          Icons.medical_services,
+        ),
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -1331,7 +2916,7 @@ class _DataScienceDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('9. Medical Per-Class Metrics', Icons.category),
+        _buildSectionTitle('6.4 Chỉ số theo từng nhóm', Icons.category),
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -1366,7 +2951,7 @@ class _DataScienceDashboardScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(
-          '10. Leakage Ablation (Vai trò của eGFR)',
+          '6.5 Kiểm tra rò rỉ dữ liệu (vai trò của eGFR)',
           Icons.compare_arrows,
         ),
         Container(
@@ -1593,6 +3178,201 @@ class _DataScienceDashboardScreenState
     );
   }
 
+  Widget _buildLimitationsRoadmap() {
+    final columns = [
+      (
+        'Đã làm tốt',
+        Icons.verified_outlined,
+        const Color(0xFF059669),
+        const [
+          'Tách rõ hai pipeline dữ liệu',
+          'Đánh giá metric theo từng lớp',
+          'Có ablation kiểm tra eGFR',
+          'Công khai giới hạn của mô hình',
+        ],
+      ),
+      (
+        'Giới hạn hiện tại',
+        Icons.warning_amber_rounded,
+        const Color(0xFFD97706),
+        const [
+          'Synthetic được ghép trước khi chia tập',
+          'Risk Level được tạo trực tiếp từ eGFR',
+          'Chưa kiểm tra đơn vị và outlier đầy đủ',
+          'Chưa có external validation',
+        ],
+      ),
+      (
+        'Bước cải thiện',
+        Icons.rocket_launch_outlined,
+        const Color(0xFF0284C7),
+        const [
+          'Giữ test set chỉ gồm dữ liệu thật',
+          'Đưa preprocessing vào CV Pipeline',
+          'Bổ sung calibration và khoảng tin cậy',
+          'Đánh giá dữ liệu từ nguồn độc lập',
+        ],
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          '8. Giới hạn và lộ trình cải thiện',
+          Icons.route_outlined,
+        ),
+        const Text(
+          'Báo cáo phân biệt rõ phần đã hoàn thành, giới hạn phương pháp và các bước cần làm trước khi xem xét ứng dụng thực tế.',
+          style: TextStyle(
+            fontSize: 16,
+            color: Color(0xFF475569),
+            height: 1.55,
+          ),
+        ),
+        const SizedBox(height: 20),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth >= 900
+                ? (constraints.maxWidth - 32) / 3
+                : constraints.maxWidth >= 600
+                ? (constraints.maxWidth - 16) / 2
+                : constraints.maxWidth;
+            return Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: columns
+                  .map(
+                    (column) => _buildRoadmapColumn(
+                      width: width,
+                      title: column.$1,
+                      icon: column.$2,
+                      color: column.$3,
+                      items: column.$4,
+                    ),
+                  )
+                  .toList(),
+            );
+          },
+        ),
+        const SizedBox(height: 20),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0F172A), Color(0xFF134E4A)],
+            ),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'KẾT LUẬN TRUNG THỰC CỦA NGHIÊN CỨU',
+                style: TextStyle(
+                  color: Color(0xFF5EEAD4),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: .8,
+                ),
+              ),
+              SizedBox(height: 10),
+              Text(
+                'Hệ thống hiện đạt mức prototype khoa học dữ liệu: phù hợp để minh họa quy trình sàng lọc và phân nhóm eGFR, nhưng chưa phải công cụ chẩn đoán CKD. Synthetic data chỉ phục vụ thí nghiệm và không thay thế dữ liệu bệnh nhân thực.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  height: 1.55,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRoadmapColumn({
+    required double width,
+    required String title,
+    required IconData icon,
+    required Color color,
+    required List<String> items,
+  }) {
+    return Container(
+      width: width,
+      constraints: const BoxConstraints(minHeight: 250),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withValues(alpha: .25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...items.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 11),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    margin: const EdgeInsets.only(top: 7),
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: const TextStyle(
+                        color: Color(0xFF475569),
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Kept as a reusable legacy visualization for future report variants.
+  // ignore: unused_element
   Widget _buildThesisTakeaways() {
     final takeaways = [
       "Dataset hành vi bị mất cân bằng mạnh, Accuracy không đủ tin cậy.",
@@ -1607,7 +3387,7 @@ class _DataScienceDashboardScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(
-          '11. Có thể đưa vào báo cáo đồ án',
+          '13. Kết luận đưa vào báo cáo đồ án',
           Icons.fact_check,
         ),
         Container(
@@ -1659,5 +3439,69 @@ class _DataScienceDashboardScreenState
         ),
       ],
     );
+  }
+}
+
+class _DatasetPill extends StatelessWidget {
+  const _DatasetPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: const Color(0xFF5EEAD4)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Color(0xFF115E59),
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _DonutChartPainter extends CustomPainter {
+  const _DonutChartPainter({required this.values, required this.colors});
+
+  final List<double> values;
+  final List<Color> colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = values.fold<double>(0, (sum, value) => sum + value);
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2 - 10;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.butt;
+
+    if (total <= 0) {
+      paint.color = const Color(0xFFE2E8F0);
+      canvas.drawCircle(center, radius, paint);
+      return;
+    }
+
+    var startAngle = -math.pi / 2;
+    for (var index = 0; index < values.length; index++) {
+      final sweep = values[index] / total * math.pi * 2;
+      paint.color = colors[index % colors.length];
+      canvas.drawArc(rect, startAngle, sweep, false, paint);
+      startAngle += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DonutChartPainter oldDelegate) {
+    return oldDelegate.values != values || oldDelegate.colors != colors;
   }
 }

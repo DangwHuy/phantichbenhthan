@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "473419885319",
+    "project_id": "phathienbenhthan",
+    "storage_bucket": "phathienbenhthan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:473419885319:android:0a4f1aeebc1e6e18df73a2",
+        "android_client_info": {
+          "package_name": "com.example.kidney_risk_web"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbezlb63K-UITelolsFvc5P59x5VyDvv8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

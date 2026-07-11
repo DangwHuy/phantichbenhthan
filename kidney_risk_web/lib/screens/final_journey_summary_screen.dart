@@ -43,89 +43,107 @@ class FinalJourneySummaryScreen extends StatelessWidget {
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: ListView(
-                  padding: EdgeInsets.all(isDesktop ? 32 : 18),
-                  children: [
-                    TopNavBar(
-                      title: isEn
-                          ? 'Final Screening Journey'
-                          : 'Tổng hợp hành trình sàng lọc',
-                      subtitle: isEn
-                          ? 'Everything collected from behavior, symptoms, clinical diagnosis, XAI and action plan'
-                          : 'Tổng hợp dữ liệu từ hành vi, triệu chứng, chẩn đoán lâm sàng, XAI và kế hoạch',
-                      flowLabel: isEn
-                          ? 'Complete workflow summary'
-                          : 'Tổng hợp toàn bộ quy trình',
-                      flowIcon: Icons.route_outlined,
-                      showBack: true,
-                      showHome: true,
-                    ),
-                    const SizedBox(height: 22),
-                    _FinalRiskCard(riskLevel: riskLevel, isEn: isEn),
-                    const SizedBox(height: 22),
-                    _WorkflowTimeline(steps: steps, isEn: isEn),
-                    const SizedBox(height: 22),
-                    if (isDesktop)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _DataSection(
-                              title: isEn
-                                  ? 'Lifestyle screening'
-                                  : 'Tầm soát hành vi',
-                              icon: Icons.monitor_heart_outlined,
-                              rows: _behaviorRows(behavior, estimates, isEn),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _DataSection(
-                              title: isEn
-                                  ? 'Symptom screening'
-                                  : 'Tầm soát triệu chứng',
-                              icon: Icons.psychology_alt_outlined,
-                              rows: _symptomRows(
-                                symptoms,
-                                symptomScreening,
-                                isEn,
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Container(
+                  margin: EdgeInsets.all(isDesktop ? 24 : 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .94),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: const Color(0xFFD7F3F8)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0E7490).withValues(alpha: .08),
+                        blurRadius: 28,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
+                  ),
+                  child: ListView(
+                    padding: EdgeInsets.all(isDesktop ? 32 : 18),
+                    children: [
+                      TopNavBar(
+                        title: isEn
+                            ? 'Final Screening Journey'
+                            : 'Tổng hợp hành trình sàng lọc',
+                        subtitle: isEn
+                            ? 'Everything collected from behavior, symptoms, clinical diagnosis, XAI and action plan'
+                            : 'Tổng hợp dữ liệu từ hành vi, triệu chứng, chẩn đoán lâm sàng, XAI và kế hoạch',
+                        flowLabel: isEn
+                            ? 'Complete workflow summary'
+                            : 'Tổng hợp toàn bộ quy trình',
+                        flowIcon: Icons.route_outlined,
+                        showBack: true,
+                        showHome: true,
+                        currentStep: 5,
+                      ),
+                      const SizedBox(height: 22),
+                      _FinalRiskCard(riskLevel: riskLevel, isEn: isEn),
+                      const SizedBox(height: 22),
+                      _WorkflowTimeline(steps: steps, isEn: isEn),
+                      const SizedBox(height: 22),
+                      if (isDesktop)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _DataSection(
+                                title: isEn
+                                    ? 'Lifestyle screening'
+                                    : 'Tầm soát hành vi',
+                                icon: Icons.monitor_heart_outlined,
+                                rows: _behaviorRows(behavior, estimates, isEn),
                               ),
                             ),
-                          ),
-                        ],
-                      )
-                    else ...[
-                      _DataSection(
-                        title: isEn
-                            ? 'Lifestyle screening'
-                            : 'Tầm soát hành vi',
-                        icon: Icons.monitor_heart_outlined,
-                        rows: _behaviorRows(behavior, estimates, isEn),
-                      ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _DataSection(
+                                title: isEn
+                                    ? 'Symptom screening'
+                                    : 'Tầm soát triệu chứng',
+                                icon: Icons.psychology_alt_outlined,
+                                rows: _symptomRows(
+                                  symptoms,
+                                  symptomScreening,
+                                  isEn,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        _DataSection(
+                          title: isEn
+                              ? 'Lifestyle screening'
+                              : 'Tầm soát hành vi',
+                          icon: Icons.monitor_heart_outlined,
+                          rows: _behaviorRows(behavior, estimates, isEn),
+                        ),
+                        const SizedBox(height: 16),
+                        _DataSection(
+                          title: isEn
+                              ? 'Symptom screening'
+                              : 'Tầm soát triệu chứng',
+                          icon: Icons.psychology_alt_outlined,
+                          rows: _symptomRows(symptoms, symptomScreening, isEn),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       _DataSection(
                         title: isEn
-                            ? 'Symptom screening'
-                            : 'Tầm soát triệu chứng',
-                        icon: Icons.psychology_alt_outlined,
-                        rows: _symptomRows(symptoms, symptomScreening, isEn),
+                            ? 'Clinical assessment'
+                            : 'Đánh giá lâm sàng',
+                        icon: Icons.science_outlined,
+                        rows: _medicalRows(medical, outputs, isEn),
                       ),
+                      const SizedBox(height: 16),
+                      _XaiSummary(items: xaiItems, isEn: isEn),
+                      const SizedBox(height: 16),
+                      _ActionPlanSummary(plan: actionPlan, isEn: isEn),
+                      const SizedBox(height: 16),
+                      _Disclaimer(isEn: isEn),
+                      const SizedBox(height: 28),
                     ],
-                    const SizedBox(height: 16),
-                    _DataSection(
-                      title: isEn ? 'Clinical assessment' : 'Đánh giá lâm sàng',
-                      icon: Icons.science_outlined,
-                      rows: _medicalRows(medical, outputs, isEn),
-                    ),
-                    const SizedBox(height: 16),
-                    _XaiSummary(items: xaiItems, isEn: isEn),
-                    const SizedBox(height: 16),
-                    _ActionPlanSummary(plan: actionPlan, isEn: isEn),
-                    const SizedBox(height: 16),
-                    _Disclaimer(isEn: isEn),
-                    const SizedBox(height: 28),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -283,6 +301,7 @@ class _WorkflowTimeline extends StatelessWidget {
       ),
       ('medical', isEn ? 'Clinical' : 'Lâm sàng', Icons.science_outlined),
       ('action_plan', isEn ? 'Plan' : 'Kế hoạch', Icons.favorite_outline),
+      ('summary', isEn ? 'Summary' : 'Tổng hợp', Icons.flag_outlined),
     ];
     return Container(
       padding: const EdgeInsets.all(18),
@@ -296,6 +315,7 @@ class _WorkflowTimeline extends StatelessWidget {
         runSpacing: 10,
         children: flow.map((item) {
           final done =
+              item.$1 == 'summary' ||
               steps.contains(item.$1) ||
               (item.$1 == 'action_plan' && steps.contains('medical'));
           return Container(

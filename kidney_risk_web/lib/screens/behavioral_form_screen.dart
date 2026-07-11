@@ -289,12 +289,15 @@ class _BehavioralFormScreenState extends State<BehavioralFormScreen> {
                             builder: (context) => XaiExplanationScreen(
                               riskLevel: riskText,
                               shapData: shapData,
+                              journeyStep: 1,
                             ),
                           ),
                         );
                       },
                       icon: const Icon(Icons.insights_rounded),
-                      label: Text(isEn ? 'View XAI' : 'Xem XAI'),
+                      label: Text(
+                        isEn ? 'Optional explanation' : 'Giải thích tùy chọn',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -337,382 +340,402 @@ class _BehavioralFormScreenState extends State<BehavioralFormScreen> {
         children: [
           const MeshGradientBg(),
           SafeArea(
-            child: Center(
+            child: Scrollbar(
+              interactive: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 40 : 18,
-                  vertical: 24,
-                ),
-                child: Container(
-                  constraints: const BoxConstraints(maxWidth: 940),
-                  padding: EdgeInsets.all(isDesktop ? 34 : 22),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFD7F3F8)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0E7490).withValues(alpha: 0.08),
-                        blurRadius: 28,
-                        offset: const Offset(0, 14),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TopNavBar(
-                        title: isEn
-                            ? 'Lifestyle screening'
-                            : 'Tầm soát lối sống',
-                        subtitle: isEn
-                            ? 'Answer a short set of lifestyle questions. The result is a soft nudge that can guide users toward clinical testing.'
-                            : 'Trả lời một số câu hỏi về lối sống. Kết quả giúp đưa ra hướng dẫn người dùng tới các bài kiểm tra lâm sàng.',
-                        flowLabel: isEn
-                            ? 'Step 1: behavior screening'
-                            : 'Bước 1: tầm soát hành vi',
-                        flowIcon: Icons.monitor_heart_outlined,
-                        showBack: true,
-                        showHome: true,
-                      ),
-                      const SizedBox(height: 28),
-                      _SectionTitle(
-                        title: isEn ? 'Basic profile' : 'Thông tin cơ bản',
-                        subtitle: isEn
-                            ? 'Used to calculate BMI and normalize model inputs.'
-                            : 'Dùng để tính BMI và chuẩn hóa đầu vào mô hình.',
-                      ),
-                      const SizedBox(height: 16),
-                      isDesktop
-                          ? Row(
-                              children: [
-                                Expanded(
-                                  child: NumberInputCounter(
-                                    label: isEn ? 'Age' : 'Tuổi',
-                                    value: _age,
-                                    unit: isEn ? ' y' : ' tuổi',
-                                    onChanged: (val) =>
-                                        setState(() => _age = val),
-                                    min: 15,
-                                    max: 90,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: NumberInputCounter(
-                                    label: isEn ? 'Height' : 'Chiều cao',
-                                    value: _height,
-                                    unit: ' cm',
-                                    onChanged: (val) =>
-                                        setState(() => _height = val),
-                                    min: 100,
-                                    max: 220,
-                                    step: 5,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: NumberInputCounter(
-                                    label: isEn ? 'Weight' : 'Cân nặng',
-                                    value: _weight,
-                                    unit: ' kg',
-                                    onChanged: (val) =>
-                                        setState(() => _weight = val),
-                                    min: 30,
-                                    max: 150,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              children: [
-                                NumberInputCounter(
-                                  label: isEn ? 'Age' : 'Tuổi',
-                                  value: _age,
-                                  unit: isEn ? ' y' : ' tuổi',
-                                  onChanged: (val) =>
-                                      setState(() => _age = val),
-                                  min: 15,
-                                  max: 90,
-                                ),
-                                NumberInputCounter(
-                                  label: isEn ? 'Height' : 'Chiều cao',
-                                  value: _height,
-                                  unit: ' cm',
-                                  onChanged: (val) =>
-                                      setState(() => _height = val),
-                                  min: 100,
-                                  max: 220,
-                                  step: 5,
-                                ),
-                                NumberInputCounter(
-                                  label: isEn ? 'Weight' : 'Cân nặng',
-                                  value: _weight,
-                                  unit: ' kg',
-                                  onChanged: (val) =>
-                                      setState(() => _weight = val),
-                                  min: 30,
-                                  max: 150,
-                                ),
-                              ],
-                            ),
-                      const SizedBox(height: 8),
-                      _BmiBadge(bmi: _bmi),
-                      const SizedBox(height: 28),
-                      _SectionTitle(
-                        title: isEn ? 'Lifestyle signals' : 'Dấu hiệu lối sống',
-                        subtitle: isEn
-                            ? 'Choose the option that best represents the user today.'
-                            : 'Chọn câu trả lời phản ánh đúng nhất tình trạng của người dùng hiện tại.',
-                      ),
-                      const SizedBox(height: 18),
-                      _buildChoiceGroup(
-                        isEn ? 'Biological sex' : 'Giới tính sinh học',
-                        _genderChoice,
-                        [
-                          {
-                            'icon': Icons.male_rounded,
-                            'label': isEn ? 'Male' : 'Nam',
-                          },
-                          {
-                            'icon': Icons.female_rounded,
-                            'label': isEn ? 'Female' : 'Nữ',
-                          },
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 40 : 18,
+                      vertical: 24,
+                    ),
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 940),
+                      padding: EdgeInsets.all(isDesktop ? 34 : 22),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: const Color(0xFFD7F3F8)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF0E7490,
+                            ).withValues(alpha: 0.08),
+                            blurRadius: 28,
+                            offset: const Offset(0, 14),
+                          ),
                         ],
-                        (val) => setState(() => _genderChoice = val),
-                        isDesktop,
                       ),
-                      _buildChoiceGroup(
-                        isEn ? 'Sleep quality' : 'Chất lượng giấc ngủ',
-                        _sleepChoice,
-                        [
-                          {
-                            'icon': Icons.bedtime_off_rounded,
-                            'label': isEn ? '< 6 hours' : '< 6 giờ',
-                          },
-                          {
-                            'icon': Icons.bedtime_rounded,
-                            'label': isEn ? '6-8 hours' : '6-8 giờ',
-                          },
-                          {
-                            'icon': Icons.hotel_rounded,
-                            'label': isEn ? '> 8 hours' : '> 8 giờ',
-                          },
-                        ],
-                        (val) => setState(() => _sleepChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn ? 'Diet pattern' : 'Chế độ ăn',
-                        _dietChoice,
-                        [
-                          {
-                            'icon': Icons.fastfood_rounded,
-                            'label': isEn
-                                ? 'High salt or fast food'
-                                : 'Nhiều muối hoặc đồ ăn nhanh',
-                          },
-                          {
-                            'icon': Icons.restaurant_rounded,
-                            'label': isEn ? 'Mixed meals' : 'Khẩu phần hỗn hợp',
-                          },
-                          {
-                            'icon': Icons.spa_rounded,
-                            'label': isEn
-                                ? 'Balanced and green'
-                                : 'Cân bằng và ăn chay',
-                          },
-                        ],
-                        (val) => setState(() => _dietChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn ? 'Physical activity' : 'Hoạt động thể chất',
-                        _physicalChoice,
-                        [
-                          {
-                            'icon': Icons.chair_rounded,
-                            'label': isEn
-                                ? 'Mostly sedentary'
-                                : 'Phần lớn là ít vận động',
-                          },
-                          {
-                            'icon': Icons.directions_walk_rounded,
-                            'label': isEn ? 'Light activity' : 'Vận động nhẹ',
-                          },
-                          {
-                            'icon': Icons.fitness_center_rounded,
-                            'label': isEn
-                                ? 'Regular exercise'
-                                : 'Tập luyện thường xuyên',
-                          },
-                        ],
-                        (val) => setState(() => _physicalChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn ? 'Smoking' : 'Hút thuốc',
-                        _smokingChoice,
-                        [
-                          {
-                            'icon': Icons.smoke_free_rounded,
-                            'label': isEn ? 'No' : 'Không',
-                          },
-                          {
-                            'icon': Icons.remove_circle_outline_rounded,
-                            'label': isEn ? 'Occasional' : 'Thỉnh thoảng',
-                          },
-                          {
-                            'icon': Icons.warning_amber_rounded,
-                            'label': isEn ? 'Frequent' : 'Thường xuyên',
-                          },
-                        ],
-                        (val) => setState(() => _smokingChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn ? 'Alcohol use' : 'Sử dụng rượu/bia',
-                        _alcoholChoice,
-                        [
-                          {
-                            'icon': Icons.local_cafe_rounded,
-                            'label': isEn ? 'None' : 'Không',
-                          },
-                          {
-                            'icon': Icons.local_bar_rounded,
-                            'label': isEn ? 'Occasional' : 'Thỉnh thoảng',
-                          },
-                          {
-                            'icon': Icons.report_problem_outlined,
-                            'label': isEn ? 'Frequent' : 'Thường xuyên',
-                          },
-                        ],
-                        (val) => setState(() => _alcoholChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn
-                            ? 'NSAID painkiller use'
-                            : 'Sử dụng thuốc giảm đau NSAID',
-                        _nsaidsChoice,
-                        [
-                          {
-                            'icon': Icons.medication_liquid_rounded,
-                            'label': isEn ? 'None' : 'Không',
-                          },
-                          {
-                            'icon': Icons.medication_rounded,
-                            'label': isEn ? 'Occasional' : 'Thỉnh thoảng',
-                          },
-                          {
-                            'icon': Icons.warning_rounded,
-                            'label': isEn ? 'Frequent' : 'Thường xuyên',
-                          },
-                        ],
-                        (val) => setState(() => _nsaidsChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn
-                            ? 'Main drinking water source'
-                            : 'Nguồn nước uống chính',
-                        _waterChoice,
-                        [
-                          {
-                            'icon': Icons.water_drop_outlined,
-                            'label': isEn ? 'Untreated' : 'Chưa xử lý',
-                          },
-                          {
-                            'icon': Icons.water_drop_rounded,
-                            'label': isEn ? 'Filtered' : 'Đã lọc',
-                          },
-                        ],
-                        (val) => setState(() => _waterChoice = val),
-                        isDesktop,
-                      ),
-                      _buildChoiceGroup(
-                        isEn ? 'Health checkups' : 'Kiểm tra sức khỏe',
-                        _checkupChoice,
-                        [
-                          {
-                            'icon': Icons.event_busy_rounded,
-                            'label': isEn ? 'Rarely' : 'Hiếm khi',
-                          },
-                          {
-                            'icon': Icons.event_available_rounded,
-                            'label': isEn ? '1-2 per year' : '1-2 lần mỗi năm',
-                          },
-                          {
-                            'icon': Icons.fact_check_rounded,
-                            'label': isEn ? 'Regular' : 'Thường xuyên',
-                          },
-                        ],
-                        (val) => setState(() => _checkupChoice = val),
-                        isDesktop,
-                      ),
-                      const SizedBox(height: 4),
-                      _SectionTitle(
-                        title: isEn ? 'Family history' : 'Tiền sử gia đình',
-                        subtitle: isEn
-                            ? 'Select known family risk factors.'
-                            : 'Chọn các yếu tố nguy cơ tiền sử gia đình.',
-                      ),
-                      const SizedBox(height: 12),
-                      _buildFamilyCheckbox(
-                        isEn
-                            ? 'Kidney disease in family'
-                            : 'Tiền sử bệnh thận trong gia đình',
-                        _familyKidney,
-                        (val) => setState(() => _familyKidney = val ?? false),
-                      ),
-                      _buildFamilyCheckbox(
-                        isEn
-                            ? 'Hypertension in family'
-                            : 'Tiền sử tăng huyết áp trong gia đình',
-                        _familyHyper,
-                        (val) => setState(() => _familyHyper = val ?? false),
-                      ),
-                      _buildFamilyCheckbox(
-                        isEn
-                            ? 'Diabetes in family'
-                            : 'Tiền sử bệnh tiểu đường trong gia đình',
-                        _familyDiab,
-                        (val) => setState(() => _familyDiab = val ?? false),
-                      ),
-                      const SizedBox(height: 26),
-                      Align(
-                        alignment: isDesktop
-                            ? Alignment.centerRight
-                            : Alignment.center,
-                        child: SizedBox(
-                          width: isDesktop ? null : double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: _isLoading ? null : _submitData,
-                            icon: _isLoading
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TopNavBar(
+                            title: isEn
+                                ? 'Lifestyle screening'
+                                : 'Tầm soát lối sống',
+                            subtitle: isEn
+                                ? 'Answer a short set of lifestyle questions. The result is a soft nudge that can guide users toward clinical testing.'
+                                : 'Trả lời một số câu hỏi về lối sống. Kết quả giúp đưa ra hướng dẫn người dùng tới các bài kiểm tra lâm sàng.',
+                            flowLabel: isEn
+                                ? 'Step 1: behavior screening'
+                                : 'Bước 1: tầm soát hành vi',
+                            flowIcon: Icons.monitor_heart_outlined,
+                            showBack: true,
+                            showHome: true,
+                            currentStep: 1,
+                          ),
+                          const SizedBox(height: 28),
+                          _SectionTitle(
+                            title: isEn ? 'Basic profile' : 'Thông tin cơ bản',
+                            subtitle: isEn
+                                ? 'Used to calculate BMI and normalize model inputs.'
+                                : 'Dùng để tính BMI và chuẩn hóa đầu vào mô hình.',
+                          ),
+                          const SizedBox(height: 16),
+                          isDesktop
+                              ? Row(
+                                  children: [
+                                    Expanded(
+                                      child: NumberInputCounter(
+                                        label: isEn ? 'Age' : 'Tuổi',
+                                        value: _age,
+                                        unit: isEn ? ' y' : ' tuổi',
+                                        onChanged: (val) =>
+                                            setState(() => _age = val),
+                                        min: 15,
+                                        max: 90,
+                                      ),
                                     ),
-                                  )
-                                : const Icon(Icons.health_and_safety_rounded),
-                            label: Text(
-                              _isLoading
-                                  ? isEn
-                                        ? 'Analyzing...'
-                                        : 'Đang xử lý...'
-                                  : isEn
-                                  ? 'Run lifestyle screening'
-                                  : 'Tiến hành tầm soát lối sống',
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: NumberInputCounter(
+                                        label: isEn ? 'Height' : 'Chiều cao',
+                                        value: _height,
+                                        unit: ' cm',
+                                        onChanged: (val) =>
+                                            setState(() => _height = val),
+                                        min: 100,
+                                        max: 220,
+                                        step: 5,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: NumberInputCounter(
+                                        label: isEn ? 'Weight' : 'Cân nặng',
+                                        value: _weight,
+                                        unit: ' kg',
+                                        onChanged: (val) =>
+                                            setState(() => _weight = val),
+                                        min: 30,
+                                        max: 150,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Column(
+                                  children: [
+                                    NumberInputCounter(
+                                      label: isEn ? 'Age' : 'Tuổi',
+                                      value: _age,
+                                      unit: isEn ? ' y' : ' tuổi',
+                                      onChanged: (val) =>
+                                          setState(() => _age = val),
+                                      min: 15,
+                                      max: 90,
+                                    ),
+                                    NumberInputCounter(
+                                      label: isEn ? 'Height' : 'Chiều cao',
+                                      value: _height,
+                                      unit: ' cm',
+                                      onChanged: (val) =>
+                                          setState(() => _height = val),
+                                      min: 100,
+                                      max: 220,
+                                      step: 5,
+                                    ),
+                                    NumberInputCounter(
+                                      label: isEn ? 'Weight' : 'Cân nặng',
+                                      value: _weight,
+                                      unit: ' kg',
+                                      onChanged: (val) =>
+                                          setState(() => _weight = val),
+                                      min: 30,
+                                      max: 150,
+                                    ),
+                                  ],
+                                ),
+                          const SizedBox(height: 8),
+                          _BmiBadge(bmi: _bmi),
+                          const SizedBox(height: 28),
+                          _SectionTitle(
+                            title: isEn
+                                ? 'Lifestyle signals'
+                                : 'Dấu hiệu lối sống',
+                            subtitle: isEn
+                                ? 'Choose the option that best represents the user today.'
+                                : 'Chọn câu trả lời phản ánh đúng nhất tình trạng của người dùng hiện tại.',
+                          ),
+                          const SizedBox(height: 18),
+                          _buildChoiceGroup(
+                            isEn ? 'Biological sex' : 'Giới tính sinh học',
+                            _genderChoice,
+                            [
+                              {
+                                'icon': Icons.male_rounded,
+                                'label': isEn ? 'Male' : 'Nam',
+                              },
+                              {
+                                'icon': Icons.female_rounded,
+                                'label': isEn ? 'Female' : 'Nữ',
+                              },
+                            ],
+                            (val) => setState(() => _genderChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn ? 'Sleep quality' : 'Chất lượng giấc ngủ',
+                            _sleepChoice,
+                            [
+                              {
+                                'icon': Icons.bedtime_off_rounded,
+                                'label': isEn ? '< 6 hours' : '< 6 giờ',
+                              },
+                              {
+                                'icon': Icons.bedtime_rounded,
+                                'label': isEn ? '6-8 hours' : '6-8 giờ',
+                              },
+                              {
+                                'icon': Icons.hotel_rounded,
+                                'label': isEn ? '> 8 hours' : '> 8 giờ',
+                              },
+                            ],
+                            (val) => setState(() => _sleepChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn ? 'Diet pattern' : 'Chế độ ăn',
+                            _dietChoice,
+                            [
+                              {
+                                'icon': Icons.fastfood_rounded,
+                                'label': isEn
+                                    ? 'High salt or fast food'
+                                    : 'Nhiều muối hoặc đồ ăn nhanh',
+                              },
+                              {
+                                'icon': Icons.restaurant_rounded,
+                                'label': isEn
+                                    ? 'Mixed meals'
+                                    : 'Khẩu phần hỗn hợp',
+                              },
+                              {
+                                'icon': Icons.spa_rounded,
+                                'label': isEn
+                                    ? 'Balanced and green'
+                                    : 'Cân bằng và ăn chay',
+                              },
+                            ],
+                            (val) => setState(() => _dietChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn ? 'Physical activity' : 'Hoạt động thể chất',
+                            _physicalChoice,
+                            [
+                              {
+                                'icon': Icons.chair_rounded,
+                                'label': isEn
+                                    ? 'Mostly sedentary'
+                                    : 'Phần lớn là ít vận động',
+                              },
+                              {
+                                'icon': Icons.directions_walk_rounded,
+                                'label': isEn
+                                    ? 'Light activity'
+                                    : 'Vận động nhẹ',
+                              },
+                              {
+                                'icon': Icons.fitness_center_rounded,
+                                'label': isEn
+                                    ? 'Regular exercise'
+                                    : 'Tập luyện thường xuyên',
+                              },
+                            ],
+                            (val) => setState(() => _physicalChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn ? 'Smoking' : 'Hút thuốc',
+                            _smokingChoice,
+                            [
+                              {
+                                'icon': Icons.smoke_free_rounded,
+                                'label': isEn ? 'No' : 'Không',
+                              },
+                              {
+                                'icon': Icons.remove_circle_outline_rounded,
+                                'label': isEn ? 'Occasional' : 'Thỉnh thoảng',
+                              },
+                              {
+                                'icon': Icons.warning_amber_rounded,
+                                'label': isEn ? 'Frequent' : 'Thường xuyên',
+                              },
+                            ],
+                            (val) => setState(() => _smokingChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn ? 'Alcohol use' : 'Sử dụng rượu/bia',
+                            _alcoholChoice,
+                            [
+                              {
+                                'icon': Icons.local_cafe_rounded,
+                                'label': isEn ? 'None' : 'Không',
+                              },
+                              {
+                                'icon': Icons.local_bar_rounded,
+                                'label': isEn ? 'Occasional' : 'Thỉnh thoảng',
+                              },
+                              {
+                                'icon': Icons.report_problem_outlined,
+                                'label': isEn ? 'Frequent' : 'Thường xuyên',
+                              },
+                            ],
+                            (val) => setState(() => _alcoholChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn
+                                ? 'NSAID painkiller use'
+                                : 'Sử dụng thuốc giảm đau NSAID',
+                            _nsaidsChoice,
+                            [
+                              {
+                                'icon': Icons.medication_liquid_rounded,
+                                'label': isEn ? 'None' : 'Không',
+                              },
+                              {
+                                'icon': Icons.medication_rounded,
+                                'label': isEn ? 'Occasional' : 'Thỉnh thoảng',
+                              },
+                              {
+                                'icon': Icons.warning_rounded,
+                                'label': isEn ? 'Frequent' : 'Thường xuyên',
+                              },
+                            ],
+                            (val) => setState(() => _nsaidsChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn
+                                ? 'Main drinking water source'
+                                : 'Nguồn nước uống chính',
+                            _waterChoice,
+                            [
+                              {
+                                'icon': Icons.water_drop_outlined,
+                                'label': isEn ? 'Untreated' : 'Chưa xử lý',
+                              },
+                              {
+                                'icon': Icons.water_drop_rounded,
+                                'label': isEn ? 'Filtered' : 'Đã lọc',
+                              },
+                            ],
+                            (val) => setState(() => _waterChoice = val),
+                            isDesktop,
+                          ),
+                          _buildChoiceGroup(
+                            isEn ? 'Health checkups' : 'Kiểm tra sức khỏe',
+                            _checkupChoice,
+                            [
+                              {
+                                'icon': Icons.event_busy_rounded,
+                                'label': isEn ? 'Rarely' : 'Hiếm khi',
+                              },
+                              {
+                                'icon': Icons.event_available_rounded,
+                                'label': isEn
+                                    ? '1-2 per year'
+                                    : '1-2 lần mỗi năm',
+                              },
+                              {
+                                'icon': Icons.fact_check_rounded,
+                                'label': isEn ? 'Regular' : 'Thường xuyên',
+                              },
+                            ],
+                            (val) => setState(() => _checkupChoice = val),
+                            isDesktop,
+                          ),
+                          const SizedBox(height: 4),
+                          _SectionTitle(
+                            title: isEn ? 'Family history' : 'Tiền sử gia đình',
+                            subtitle: isEn
+                                ? 'Select known family risk factors.'
+                                : 'Chọn các yếu tố nguy cơ tiền sử gia đình.',
+                          ),
+                          const SizedBox(height: 12),
+                          _buildFamilyCheckbox(
+                            isEn
+                                ? 'Kidney disease in family'
+                                : 'Tiền sử bệnh thận trong gia đình',
+                            _familyKidney,
+                            (val) =>
+                                setState(() => _familyKidney = val ?? false),
+                          ),
+                          _buildFamilyCheckbox(
+                            isEn
+                                ? 'Hypertension in family'
+                                : 'Tiền sử tăng huyết áp trong gia đình',
+                            _familyHyper,
+                            (val) =>
+                                setState(() => _familyHyper = val ?? false),
+                          ),
+                          _buildFamilyCheckbox(
+                            isEn
+                                ? 'Diabetes in family'
+                                : 'Tiền sử bệnh tiểu đường trong gia đình',
+                            _familyDiab,
+                            (val) => setState(() => _familyDiab = val ?? false),
+                          ),
+                          const SizedBox(height: 26),
+                          Align(
+                            alignment: isDesktop
+                                ? Alignment.centerRight
+                                : Alignment.center,
+                            child: SizedBox(
+                              width: isDesktop ? null : double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: _isLoading ? null : _submitData,
+                                icon: _isLoading
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.health_and_safety_rounded,
+                                      ),
+                                label: Text(
+                                  _isLoading
+                                      ? isEn
+                                            ? 'Analyzing...'
+                                            : 'Đang xử lý...'
+                                      : isEn
+                                      ? 'Run lifestyle screening'
+                                      : 'Tiến hành tầm soát lối sống',
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

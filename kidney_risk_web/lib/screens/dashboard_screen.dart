@@ -27,17 +27,20 @@ class DashboardScreen extends StatelessWidget {
         children: [
           const MeshGradientBg(),
           SafeArea(
-            child: Center(
+            child: Scrollbar(
+              interactive: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 40 : 18,
-                  vertical: isDesktop ? 32 : 20,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1180),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 40 : 18,
+                      vertical: isDesktop ? 32 : 20,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1180),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const TopNavBar(),
                       SizedBox(height: isDesktop ? 48 : 32),
@@ -160,6 +163,8 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ),
+        ),
+        ),
         ],
       ),
     );

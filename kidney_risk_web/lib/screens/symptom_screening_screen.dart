@@ -337,152 +337,172 @@ class _SymptomScreeningScreenState extends State<SymptomScreeningScreen> {
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: TopNavBar(
-                        title: isEn
-                            ? 'Early Symptoms Screening'
-                            : 'Sàng lọc triệu chứng sớm',
-                        subtitle: isEn
-                            ? 'Step 2: symptom signals before clinical inputs'
-                            : 'Bước 2: dấu hiệu triệu chứng trước đánh giá lâm sàng',
-                        flowLabel: isEn
-                            ? 'Symptoms -> clinical'
-                            : 'Triệu chứng -> lâm sàng',
-                        flowIcon: Icons.psychology_alt_outlined,
-                        showBack: true,
-                        showHome: true,
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Container(
+                  margin: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .94),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: const Color(0xFFD7F3F8)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0E7490).withValues(alpha: .08),
+                        blurRadius: 28,
+                        offset: const Offset(0, 14),
                       ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        children: [
-                          Text(
-                            isEn
-                                ? 'Have you experienced any of these recently?'
-                                : 'Bạn có gặp phải các dấu hiệu này gần đây không?',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Color(0xFF475569),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _buildToggle(
-                            isEn
-                                ? 'Waking up at night to urinate'
-                                : 'Tiểu đêm nhiều lần',
-                            _nocturia,
-                            (val) => setState(() => _nocturia = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn ? 'Foamy or bubbly urine' : 'Nước tiểu có bọt',
-                            _foamyUrine,
-                            (val) => setState(() => _foamyUrine = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn
-                                ? 'Mild swelling around eyes/legs'
-                                : 'Phù nhẹ quanh mắt/chân',
-                            _edema,
-                            (val) => setState(() => _edema = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn ? 'Prolonged fatigue' : 'Mệt mỏi kéo dài',
-                            _fatigue,
-                            (val) => setState(() => _fatigue = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn ? 'Difficulty concentrating' : 'Khó tập trung',
-                            _brainFog,
-                            (val) => setState(() => _brainFog = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn ? 'Itchy skin' : 'Ngứa da',
-                            _itchySkin,
-                            (val) => setState(() => _itchySkin = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn
-                                ? 'Known hypertension'
-                                : 'Tăng huyết áp đã biết',
-                            _knownHypertension,
-                            (val) => setState(() => _knownHypertension = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn
-                                ? 'Flank or lower back pain'
-                                : 'Đau lưng vùng hông',
-                            _flankPain,
-                            (val) => setState(() => _flankPain = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn
-                                ? 'Change in urine output'
-                                : 'Thay đổi lượng nước tiểu',
-                            _urineOutputChange,
-                            (val) => setState(() => _urineOutputChange = val),
-                            isEn,
-                          ),
-                          _buildToggle(
-                            isEn
-                                ? 'History of UTI'
-                                : 'Tiền sử nhiễm trùng tiểu',
-                            _historyUti,
-                            (val) => setState(() => _historyUti = val),
-                            isEn,
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                backgroundColor: const Color(0xFF0891B2),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: TopNavBar(
+                          title: isEn
+                              ? 'Early Symptoms Screening'
+                              : 'Sàng lọc triệu chứng sớm',
+                          subtitle: isEn
+                              ? 'Step 2: symptom signals before clinical inputs'
+                              : 'Bước 2: dấu hiệu triệu chứng trước đánh giá lâm sàng',
+                          flowLabel: isEn
+                              ? 'Symptoms -> clinical'
+                              : 'Triệu chứng -> lâm sàng',
+                          flowIcon: Icons.psychology_alt_outlined,
+                          showBack: true,
+                          showHome: true,
+                          currentStep: 2,
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          children: [
+                            Text(
+                              isEn
+                                  ? 'Have you experienced any of these recently?'
+                                  : 'Bạn có gặp phải các dấu hiệu này gần đây không?',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: Color(0xFF475569),
                               ),
-                              onPressed: _isLoading ? null : _submitData,
-                              child: _isLoading
-                                  ? const SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(
-                                      isEn
-                                          ? 'Analyze Symptoms'
-                                          : 'Phân tích triệu chứng',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
                             ),
-                          ),
-                          const SizedBox(height: 40),
-                        ],
+                            const SizedBox(height: 16),
+                            _buildToggle(
+                              isEn
+                                  ? 'Waking up at night to urinate'
+                                  : 'Tiểu đêm nhiều lần',
+                              _nocturia,
+                              (val) => setState(() => _nocturia = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'Foamy or bubbly urine'
+                                  : 'Nước tiểu có bọt',
+                              _foamyUrine,
+                              (val) => setState(() => _foamyUrine = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'Mild swelling around eyes/legs'
+                                  : 'Phù nhẹ quanh mắt/chân',
+                              _edema,
+                              (val) => setState(() => _edema = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn ? 'Prolonged fatigue' : 'Mệt mỏi kéo dài',
+                              _fatigue,
+                              (val) => setState(() => _fatigue = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'Difficulty concentrating'
+                                  : 'Khó tập trung',
+                              _brainFog,
+                              (val) => setState(() => _brainFog = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn ? 'Itchy skin' : 'Ngứa da',
+                              _itchySkin,
+                              (val) => setState(() => _itchySkin = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'Known hypertension'
+                                  : 'Tăng huyết áp đã biết',
+                              _knownHypertension,
+                              (val) => setState(() => _knownHypertension = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'Flank or lower back pain'
+                                  : 'Đau lưng vùng hông',
+                              _flankPain,
+                              (val) => setState(() => _flankPain = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'Change in urine output'
+                                  : 'Thay đổi lượng nước tiểu',
+                              _urineOutputChange,
+                              (val) => setState(() => _urineOutputChange = val),
+                              isEn,
+                            ),
+                            _buildToggle(
+                              isEn
+                                  ? 'History of UTI'
+                                  : 'Tiền sử nhiễm trùng tiểu',
+                              _historyUti,
+                              (val) => setState(() => _historyUti = val),
+                              isEn,
+                            ),
+                            const SizedBox(height: 24),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  backgroundColor: const Color(0xFF0891B2),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                onPressed: _isLoading ? null : _submitData,
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(
+                                        isEn
+                                            ? 'Analyze Symptoms'
+                                            : 'Phân tích triệu chứng',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 40),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

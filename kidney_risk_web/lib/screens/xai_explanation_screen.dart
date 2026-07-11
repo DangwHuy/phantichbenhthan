@@ -8,11 +8,13 @@ import '../widgets/top_nav_bar.dart';
 class XaiExplanationScreen extends StatelessWidget {
   final String riskLevel;
   final List<dynamic>? shapData;
+  final int? journeyStep;
 
   const XaiExplanationScreen({
     super.key,
     this.riskLevel = 'Waiting for a prediction',
     this.shapData,
+    this.journeyStep,
   });
 
   @override
@@ -27,80 +29,88 @@ class XaiExplanationScreen extends StatelessWidget {
         children: [
           const MeshGradientBg(),
           SafeArea(
-            child: Center(
+            child: Scrollbar(
+              interactive: true,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isDesktop ? 40 : 18,
-                  vertical: 24,
-                ),
-                child: Container(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  padding: EdgeInsets.all(isDesktop ? 34 : 22),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFD7F3F8)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF0E7490).withValues(alpha: 0.08),
-                        blurRadius: 28,
-                        offset: const Offset(0, 14),
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 40 : 18,
+                      vertical: 24,
+                    ),
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      padding: EdgeInsets.all(isDesktop ? 34 : 22),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: const Color(0xFFD7F3F8)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF0E7490,
+                            ).withValues(alpha: 0.08),
+                            blurRadius: 28,
+                            offset: const Offset(0, 14),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TopNavBar(
-                        title: isEn ? 'XAI Explanation' : 'Giải thích XAI',
-                        subtitle: isEn
-                            ? 'Step 4: inspect which factors moved the model output'
-                            : 'Bước 4: xem yếu tố nào tác động đến kết quả mô hình',
-                        flowLabel: isEn ? 'Explainable AI' : 'AI diễn giải',
-                        flowIcon: Icons.analytics_outlined,
-                        showBack: true,
-                        showHome: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TopNavBar(
+                            title: isEn ? 'XAI Explanation' : 'Giải thích XAI',
+                            subtitle: isEn
+                                ? 'Optional explanation: inspect which factors moved the model output'
+                                : 'Giải thích tùy chọn: xem yếu tố nào tác động đến kết quả mô hình',
+                            flowLabel: isEn ? 'Explainable AI' : 'AI diễn giải',
+                            flowIcon: Icons.analytics_outlined,
+                            showBack: true,
+                            showHome: true,
+                            currentStep: journeyStep,
+                          ),
+                          const SizedBox(height: 28),
+                          _RiskSummary(riskLevel: riskLevel),
+                          const SizedBox(height: 28),
+                          Text(
+                            isEn ? 'Feature impact' : 'Tác động của yếu tố',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            isEn
+                                ? 'Red factors increase the selected risk outcome. Green factors move the result toward a safer outcome.'
+                                : 'Các yếu tố màu đỏ làm tăng rủi ro. Các yếu tố màu xanh lá cây giúp cải thiện kết quả an toàn hơn.',
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 1.5,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          if (items.isNotEmpty)
+                            ...items.map((item) {
+                              final map = item as Map<String, dynamic>;
+                              return _buildShapBar(
+                                map['feature']?.toString() ?? '',
+                                map['value']?.toString() ?? '',
+                                (map['impact'] as num?)?.toDouble() ?? 0,
+                                map['is_positive_risk'] == true,
+                              );
+                            })
+                          else
+                            const _EmptyXaiState(),
+                          const SizedBox(height: 20),
+                          const _InfoNote(),
+                        ],
                       ),
-                      const SizedBox(height: 28),
-                      _RiskSummary(riskLevel: riskLevel),
-                      const SizedBox(height: 28),
-                      Text(
-                        isEn ? 'Feature impact' : 'Tác động của yếu tố',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        isEn
-                            ? 'Red factors increase the selected risk outcome. Green factors move the result toward a safer outcome.'
-                            : 'Các yếu tố màu đỏ làm tăng rủi ro. Các yếu tố màu xanh lá cây giúp cải thiện kết quả an toàn hơn.',
-                        style: TextStyle(
-                          fontSize: 15,
-                          height: 1.5,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      if (items.isNotEmpty)
-                        ...items.map((item) {
-                          final map = item as Map<String, dynamic>;
-                          return _buildShapBar(
-                            map['feature']?.toString() ?? '',
-                            map['value']?.toString() ?? '',
-                            (map['impact'] as num?)?.toDouble() ?? 0,
-                            map['is_positive_risk'] == true,
-                          );
-                        })
-                      else
-                        const _EmptyXaiState(),
-                      const SizedBox(height: 20),
-                      const _InfoNote(),
-                    ],
+                    ),
                   ),
                 ),
               ),
